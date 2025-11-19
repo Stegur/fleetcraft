@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Presentation\Http;
+
+use Nyholm\Psr7\Response;
+use Psr\Http\Message\ResponseInterface;
+
+final class HealthController
+{
+    public function check(): ResponseInterface
+    {
+        $payload = [
+            'status' => 'ok',
+            'time' => (new \DateTimeImmutable())->format(DATE_ATOM)
+        ];
+        
+        return new Response(200, [
+            'Content-Type' => 'application/json'
+        ], json_encode($payload, JSON_THROW_ON_ERROR));
+    }
+}
