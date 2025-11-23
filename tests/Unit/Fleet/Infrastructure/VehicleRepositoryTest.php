@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Fleet\Domain\Vehicle;
+use App\Fleet\Domain\VehicleId;
+use App\Fleet\Domain\Vin;
+use App\Fleet\Domain\RegistrationPlate;
+use App\Fleet\Infrastructure\VehicleRepository;
+
+it('saves a new vehicle to the database', function () {
+    $connection = testConnection();
+
+    $connection->executeStatement('DELETE FROM vehicles');
+
+    $repository = new VehicleRepository($connection);
+
+    $vehicle = Vehicle::createNew(
+        new Vin('WVWZZZ1JZXW000001'),
+        new RegistrationPlate('ABC123'),
+        'Volvo',
+        'XC60',
+        'diesel',
+        2019,
+    );
+
+    $repository->save($vehicle);
+
+    $row = $connection->fetchAssociative(
+        'SELECT * FROM vehicles WHERE vin = :vin',
+        ['vin' => 'WVWZZZ1JZXW000001'],
+    );
+
+    expect($row)->not()->toBeFalse();
+    expect($row['vin'])->toBe('WVWZZZ1JZXW000001');
+    expect($row['reg_plate'])->toBe('ABC123');
+    expect($row['brand'])->toBe('Volvo');
+    expect($row['model'])->toBe('XC60');
+    expect((int) $row['year'])->toBe(2019);
+    expect($row['fuel_type'])->toBe('diesel');
+    expect((int) $row['odometer_km'])->toBe(0);
+});
+
+it('loads vehicle by id from the database by id', function () {
+    $connenction = testConnection();
+
+    $connenction->executeStatement('DELETE from vehicles');
+
+    $connenction->insert('vehicles', [
+        'id' => 42,
+        'vin' => 'WVWZZZ1JZXW000042',
+        'reg_plate' => 'XYZ999',
+        'brand' => 'Tesla',
+        'model' => 'Model 3',
+        'fuel_type' => 'electric',
+        'year' => 2021,
+        'odometer_km' => 15000,
+        'created_at' => '2025-01-02 03:04:05',
+    ]);
+
+    $repository = new VehicleRepository($connenction);
+
+    $vehicle = $repository->getById(new VehicleId(42));
+
+    expect($vehicle->id()->value())->toBe(42);
+    expect($vehicle->vin()->value())->toBe('WVWZZZ1JZXW000042');
+    expect($vehicle->registrationPlate()->value())->toBe('XYZ999');
+    expect($vehicle->brand())->toBe('Tesla');
+    expect($vehicle->model())->toBe('Model 3');
+    expect($vehicle->fuelType())->toBe('electric');
+    expect($vehicle->year())->toBe(2021);
+    expect($vehicle->odometerKm())->toBe(15000);
+    expect($vehicle->createdAt()->format('Y-m-d H:i:s'))->toBe('2025-01-02 03:04:05');
+});
+
+it('throws exection when vehicle not found', function (){
+    $connection = testConnection();
+
+    $connection->executeStatement('DELETE FROM vehicles');
+
+    $repository = new VehicleRepository($connection);
+
+    $repository->getById(new VehicleId(999));
+})->throws(RuntimeException::class, 'Vehicle was not found.');
+
+it('returns array of 2 vehicles', function () {
+    $connection = testConnection();
+
+    $connection->executeStatement('DELETE FROM vehicles');
+
+    $connection->insert('vehicles', [
+        'id' => 43,
+        'vin' => 'WVWZZZ1JZXW000042',
+        'reg_plate' => 'XYZ999',
+        'brand' => 'Tesla',
+        'model' => 'Model 3',
+        'fuel_type' => 'electric',
+        'year' => 2021,
+        'odometer_km' => 15000,
+        'created_at' => '2025-01-02 03:04:05',
+    ]);
+
+    $connection->insert('vehicles', [
+        'id' => 44,
+        'vin' => 'WVWZZZ1XKLW000042',
+        'reg_plate' => 'ASA2019',
+        'brand' => 'Mercedes-Benz',
+        'model' => 'X250d',
+        'fuel_type' => 'diesel',
+        'year' => 2020,
+        'odometer_km' => 19000,
+        'created_at' => '2025-01-22 05:04:05',
+    ]);
+
+    $repository = new VehicleRepository($connection);
+
+    $vehicles = $repository->all();
+
+    expect(count($vehicles))->toBe(2);
+    expect($vehicles)->each->toBeInstanceOf(Vehicle::class);
+
+    expect($vehicles[0]->id()->value())->toBe(43);
+    expect($vehicles[0]->vin()->value())->toBe('WVWZZZ1JZXW000042');
+    expect($vehicles[0]->registrationPlate()->value())->toBe('XYZ999');
+    expect($vehicles[0]->brand())->toBe('Tesla');
+    expect($vehicles[0]->model())->toBe('Model 3');
+    expect($vehicles[0]->fuelType())->toBe('electric');
+    expect($vehicles[0]->year())->toBe(2021);
+    expect($vehicles[0]->odometerKm())->toBe(15000);
+    expect($vehicles[0]->createdAt()->format('Y-m-d H:i:s'))->toBe('2025-01-02 03:04:05');
+
+    expect($vehicles[1]->id()->value())->toBe(44);
+    expect($vehicles[1]->vin()->value())->toBe('WVWZZZ1XKLW000042');
+    expect($vehicles[1]->registrationPlate()->value())->toBe('ASA2019');
+    expect($vehicles[1]->brand())->toBe('Mercedes-Benz');
+    expect($vehicles[1]->model())->toBe('X250d');
+    expect($vehicles[1]->fuelType())->toBe('diesel');
+    expect($vehicles[1]->year())->toBe(2020);
+    expect($vehicles[1]->odometerKm())->toBe(19000);
+    expect($vehicles[1]->createdAt()->format('Y-m-d H:i:s'))->toBe('2025-01-22 05:04:05');
+});
