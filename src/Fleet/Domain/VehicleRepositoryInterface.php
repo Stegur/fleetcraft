@@ -6,10 +6,12 @@ namespace App\Fleet\Domain;
 
 interface VehicleRepositoryInterface
 {
-    public function save(Vehicle $vehicle): void;
+    public function save(Vehicle $vehicle): Vehicle;
 
     public function getById(VehicleId $vehicleId): Vehicle;
 
     /** @return Vehicle[] */
     public function all(): array;
+
+    public function delete(VehicleId $vehicleId): void;
 }

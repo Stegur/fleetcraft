@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Fleet\Domain;
 
+use InvalidArgumentException;
+
 final class Vehicle
 {
     private VehicleId $id;
@@ -31,28 +33,28 @@ final class Vehicle
     ) {
         $brand = trim($brand);
         if (!$brand) {
-            throw new \InvalidArgumentException('Brand must not be empty.');
+            throw new InvalidArgumentException('Brand must not be empty.');
         }
 
         $model = trim($model);
         if (!$model) {
-            throw new \InvalidArgumentException('Model must not be empty.');
+            throw new InvalidArgumentException('Model must not be empty.');
         }
 
         $fuelType = trim($fuelType);
         if (!$fuelType) {
-            throw new \InvalidArgumentException('Fuel type must not be empty.');
+            throw new InvalidArgumentException('Fuel type must not be empty.');
         }
 
         $year = (int) $year;
         $currentYear = (int) (new \DateTimeImmutable('now'))->format('Y');
         if ($year < self::MIN_YEAR || $year > $currentYear) {
-            throw new \InvalidArgumentException('Year must be >= ' . self::MIN_YEAR . ' and <= ' . $currentYear . '.');
+            throw new InvalidArgumentException('Year must be >= ' . self::MIN_YEAR . ' and <= ' . $currentYear . '.');
         }
 
         $odometerKm = (int) $odometerKm;
         if ($odometerKm < 0) {
-            throw new \InvalidArgumentException('Odometer km must be greater or equal to 0.');
+            throw new InvalidArgumentException('Odometer km must be greater or equal to 0.');
         }
 
         $this->id = $id;
@@ -137,6 +139,48 @@ final class Vehicle
             $odometerKm,
             $createdAt,
         );
+    }
+
+    /**
+     * @param VehicleId $vehicleId
+     * 
+     * @return Vehicle
+     */
+    public function withId(VehicleId $vehicleId): self
+    {
+        $clone = clone $this;
+        $clone->id = $vehicleId;
+
+        return $clone;
+    }
+
+    /**
+     * Return a new Vehicle instance with updated odometer.
+     *
+     * @throws InvalidArgumentException
+     */
+    public function withOdometerKm(int $newOdometerKm): self
+    {
+        if ($newOdometerKm < 0) {
+            throw new InvalidArgumentException('Odometer km must be greater or equal to 0.');
+        }
+
+        if ($newOdometerKm < $this->odometerKm) {
+            throw new InvalidArgumentException(sprintf(
+                'New odometer value (%d) cannot be less than current value (%d).',
+                $newOdometerKm,
+                $this->odometerKm,
+            ));
+        }
+
+        if ($newOdometerKm === $this->odometerKm) {
+            return $this;
+        }
+
+        $clone = clone $this;
+        $clone->odometerKm = $newOdometerKm;
+
+        return $clone;
     }
 
     // Getters

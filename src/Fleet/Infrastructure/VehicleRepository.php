@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Fleet\Infrastructure;
 
-use App\Fleet\Domain\RegistrationPlate;
-use App\Fleet\Domain\Vehicle;
-use App\Fleet\Domain\VehicleId;
-use App\Fleet\Domain\VehicleRepositoryInterface;
-use App\Fleet\Domain\Vin;
-use Doctrine\DBAL\Connection;
 use RuntimeException;
+use App\Fleet\Domain\Vin;
+use App\Fleet\Domain\Vehicle;
+use Doctrine\DBAL\Connection;
+use App\Fleet\Domain\VehicleId;
+use App\Fleet\Domain\RegistrationPlate;
+use App\Fleet\Domain\VehicleRepositoryInterface;
 
 final class VehicleRepository implements VehicleRepositoryInterface
 {
@@ -26,28 +26,42 @@ final class VehicleRepository implements VehicleRepositoryInterface
      * Save or update the vehicle to the database
      * @param Vehicle $vehicle
      * 
-     * @return void
+     * @return Vehicle
      */
-    public function save(Vehicle $vehicle): void
+    public function save(Vehicle $vehicle): Vehicle
     {
         $row = $this->mapToRow($vehicle);
 
-        $exists = $this->exists($vehicle->id());
+        $id = $vehicle->id()->value();
 
-        if ($exists) {
-            // UPDATE
-            $this->connection->update(
-                self::TABLE_NAME,
-                $row,
-                ['id' => $row['id']],
-            );
-        } else {
-            // INSERT
+        // INSERT
+        if ($id === 0) {
+            unset($row['id']);
             $this->connection->insert(
                 self::TABLE_NAME,
                 $row,
             );
+
+            $newId = (int) $this->connection->lastInsertId();
+
+            return $vehicle->withId(new VehicleId($newId));
         }
+
+        if (!$this->exists($vehicle->id())) {
+            throw new RuntimeException(sprintf(
+                'Cannot save vehicle with ID %d: record does not exist.',
+                $id
+            ));
+        }
+
+        // UPDATE
+        $this->connection->update(
+            self::TABLE_NAME,
+            $row,
+            ['id' => $id],
+        );
+
+        return $vehicle;
     }
 
     /**
@@ -148,4 +162,17 @@ final class VehicleRepository implements VehicleRepositoryInterface
         return $vehicles;
     }
 
+    /**
+     * Delete a vehicle by ID
+     * @param VehicleId $vehicleId
+     * 
+     * @return void
+     */
+    public function delete(VehicleId $vehicleId): void
+    {
+        $this->connection->delete(
+            self::TABLE_NAME,
+            ['id' => $vehicleId->value()],
+        );
+    }
 }
