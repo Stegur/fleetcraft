@@ -62,7 +62,7 @@ switch ($routeInfo[0]) {
         /**
          * @var ResponseInterface $response
          */
-        $response = $controller->{$method}(...array_values($vars));
+        $response = $controller->{$method}($request, ...array_values($vars));
         $respond($response);
         break;
 }

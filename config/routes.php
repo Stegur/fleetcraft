@@ -3,8 +3,59 @@
 declare(strict_types=1);
 
 use FastRoute\RouteCollector;
+use App\Presentation\Http\HealthController;
+use App\Fleet\Presentation\Http\GetVehicleAction;
+use App\Fleet\Presentation\Http\ListVehiclesAction;
+use App\Identity\Presentation\Http\GetDriverAction;
+use App\Fleet\Presentation\Http\CreateVehicleAction;
+use App\Fleet\Presentation\Http\DeleteVehicleAction;
+use App\Fleet\Presentation\Http\UpdateVehicleAction;
+use App\Fleet\Presentation\Http\UpdateOdometerAction;
 
 /** @return callable(RouteCollector): void */
 return function (RouteCollector $routeCollector): void {
-    $routeCollector->addRoute('GET', '/health', ['App\\Presentation\\Http\\HealthController', 'check']);
+    $routeCollector->addRoute(
+        'GET', 
+        '/health', 
+        [HealthController::class, 'check']
+    );
+
+    // Routes for Vehicles
+    $routeCollector->addRoute(
+        'GET', 
+        '/vehicles/{vehicleId:\d+}', 
+        [GetVehicleAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+        'GET', 
+        '/vehicles', 
+        [ListVehiclesAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+        'POST', 
+        '/vehicles', 
+        [CreateVehicleAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+        'PUT', 
+        '/vehicles/{vehicleId:\d+}', 
+        [UpdateVehicleAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+        'DELETE', 
+        '/vehicles/{vehicleId:\d+}', 
+        [DeleteVehicleAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+    'PATCH',
+    '/vehicles/{vehicleId:\d+}/odometer',
+    [UpdateOdometerAction::class, '__invoke']
+);
+
+    // Routes for Drivers
+    $routeCollector->addRoute(
+        'GET', 
+        '/drivers/{driverId:\d+}', 
+        [GetDriverAction::class, '__invoke']
+    );
 };
