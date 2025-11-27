@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Fleet\Domain\Vin;
 use App\Fleet\Domain\Vehicle;
 use App\Fleet\Domain\VehicleId;
-use App\Fleet\Domain\Vin;
 use App\Fleet\Domain\RegistrationPlate;
 use App\Fleet\Infrastructure\VehicleRepository;
 
@@ -42,11 +42,11 @@ it('saves a new vehicle to the database', function () {
 });
 
 it('loads vehicle by id from the database by id', function () {
-    $connenction = testConnection();
+    $connection = testConnection();
 
-    $connenction->executeStatement('DELETE from vehicles');
+    $connection->executeStatement('DELETE from vehicles');
 
-    $connenction->insert('vehicles', [
+    $connection->insert('vehicles', [
         'id' => 42,
         'vin' => 'WVWZZZ1JZXW000042',
         'reg_plate' => 'XYZ999',
@@ -58,7 +58,7 @@ it('loads vehicle by id from the database by id', function () {
         'created_at' => '2025-01-02 03:04:05',
     ]);
 
-    $repository = new VehicleRepository($connenction);
+    $repository = new VehicleRepository($connection);
 
     $vehicle = $repository->getById(new VehicleId(42));
 
@@ -139,3 +139,33 @@ it('returns array of 2 vehicles', function () {
     expect($vehicles[1]->odometerKm())->toBe(19000);
     expect($vehicles[1]->createdAt()->format('Y-m-d H:i:s'))->toBe('2025-01-22 05:04:05');
 });
+
+it('deletes vehicle by id', function () {
+    $connection = testConnection();
+
+    $connection->executeStatement('DELETE FROM vehicles');
+
+    $connection->insert('vehicles', [
+        'id' => 10,
+        'vin' => 'WVWZZZ1JZXW000999',
+        'reg_plate' => 'DEL123',
+        'brand' => 'Volvo',
+        'model' => 'XC40',
+        'fuel_type' => 'diesel',
+        'year' => 2020,
+        'odometer_km' => 50000,
+        'created_at' => '2025-01-01 10:00:00',
+    ]);
+
+    $repository = new VehicleRepository($connection);
+
+    $repository->delete(new VehicleId(10));
+
+    $row = $connection->fetchAssociative(
+        'SELECT * FROM vehicles WHERE id = :id',
+        ['id' => 10],
+    );
+
+    expect($row)->toBeFalse();
+});
+
