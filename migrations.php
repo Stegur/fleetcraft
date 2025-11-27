@@ -1,10 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Doctrine Migrations — конфигурация для CLI (без подключения к БД).
- * Подключение будет передано через опцию --db-configuration.
- */
 return [
     'table_storage' => [
         'table_name'                 => 'doctrine_migration_versions',

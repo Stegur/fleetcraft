@@ -6,10 +6,11 @@ namespace App\Presentation\Http;
 
 use Nyholm\Psr7\Response;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
 final class HealthController
 {
-    public function check(): ResponseInterface
+    public function check(ServerRequestInterface $request): ResponseInterface
     {
         $payload = [
             'status' => 'ok',

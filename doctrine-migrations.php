@@ -10,7 +10,6 @@ $projectDir = __DIR__;
 
 require $projectDir . '/vendor/autoload.php';
 
-// .env опционален; если .env есть — можем подтянуть, если нет — ничего страшного
 if (is_file($projectDir . '/.env')) {
     (new Symfony\Component\Dotenv\Dotenv())->usePutenv()->load($projectDir . '/.env');
 }
