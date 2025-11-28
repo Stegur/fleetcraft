@@ -11,51 +11,75 @@ use App\Fleet\Presentation\Http\CreateVehicleAction;
 use App\Fleet\Presentation\Http\DeleteVehicleAction;
 use App\Fleet\Presentation\Http\UpdateVehicleAction;
 use App\Fleet\Presentation\Http\UpdateOdometerAction;
+use App\Identity\Presentation\Http\ListDriversAction;
+use App\Identity\Presentation\Http\CreateDriverAction;
+use App\Identity\Presentation\Http\DeleteDriverAction;
+use App\Identity\Presentation\Http\UpdateDriverAction;
 
 /** @return callable(RouteCollector): void */
 return function (RouteCollector $routeCollector): void {
     $routeCollector->addRoute(
-        'GET', 
-        '/health', 
+        'GET',
+        '/health',
         [HealthController::class, 'check']
     );
 
     // Routes for Vehicles
     $routeCollector->addRoute(
-        'GET', 
-        '/vehicles/{vehicleId:\d+}', 
+        'GET',
+        '/vehicles/{vehicleId:\d+}',
         [GetVehicleAction::class, '__invoke']
     );
     $routeCollector->addRoute(
-        'GET', 
-        '/vehicles', 
+        'GET',
+        '/vehicles',
         [ListVehiclesAction::class, '__invoke']
     );
     $routeCollector->addRoute(
-        'POST', 
-        '/vehicles', 
+        'POST',
+        '/vehicles',
         [CreateVehicleAction::class, '__invoke']
     );
     $routeCollector->addRoute(
-        'PUT', 
-        '/vehicles/{vehicleId:\d+}', 
+        'PUT',
+        '/vehicles/{vehicleId:\d+}',
         [UpdateVehicleAction::class, '__invoke']
     );
     $routeCollector->addRoute(
-        'DELETE', 
-        '/vehicles/{vehicleId:\d+}', 
+        'DELETE',
+        '/vehicles/{vehicleId:\d+}',
         [DeleteVehicleAction::class, '__invoke']
     );
     $routeCollector->addRoute(
-    'PATCH',
-    '/vehicles/{vehicleId:\d+}/odometer',
-    [UpdateOdometerAction::class, '__invoke']
-);
+        'PATCH',
+        '/vehicles/{vehicleId:\d+}/odometer',
+        [UpdateOdometerAction::class, '__invoke']
+    );
 
     // Routes for Drivers
     $routeCollector->addRoute(
-        'GET', 
-        '/drivers/{driverId:\d+}', 
+        'GET',
+        '/drivers/{driverId:\d+}',
         [GetDriverAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+        'GET',
+        '/drivers',
+        [ListDriversAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+        'POST',
+        '/drivers',
+        [CreateDriverAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+        'PUT',
+        '/drivers/{driverId:\d+}',
+        [UpdateDriverAction::class, '__invoke']
+    );
+    $routeCollector->addRoute(
+        'DELETE',
+        '/drivers/{driverId:\d+}',
+        [DeleteDriverAction::class, '__invoke']
     );
 };
