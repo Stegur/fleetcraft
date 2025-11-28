@@ -21,26 +21,46 @@ final class DriverRepository implements DriverRepositoryInterface
         $this->connection = $connection;
     }
 
-    public function save(Driver $driver): void
+    /**
+     * Save or update the driver to the database
+     * @param Driver $driver
+     * 
+     * @return void
+     */
+    public function save(Driver $driver): Driver
     {
         $row = $this->mapToRow($driver);
 
-        $exists = $this->exists($driver->id());
+        $id = $driver->id()->value();
 
-        if ($exists) {
-            // UPDATE
-            $this->connection->update(
-                self::TABLE_NAME,
-                $row,
-                ['id' => $row['id']],
-            );
-        } else {
-            // INSERT
+        // INSERT
+        if ($id === 0) {
+            unset($row['id']);
             $this->connection->insert(
                 self::TABLE_NAME,
                 $row,
             );
+
+            $newId = (int) $this->connection->lastInsertId();
+
+            return $driver->withId(new DriverId($newId));
         }
+
+        if (!$this->exists($driver->id())) {
+            throw new RuntimeException(sprintf(
+                'Cannot save driver with ID %d: record does not exist.',
+                $id
+            ));
+        }
+
+        // UPDATE
+        $this->connection->update(
+            self::TABLE_NAME,
+            $row,
+            ['id' => $id],
+        );
+
+        return $driver;
     }
 
     /**
@@ -114,6 +134,8 @@ final class DriverRepository implements DriverRepositoryInterface
     }
 
     /**
+     * Get all drivers
+     * 
      * @return Driver[]
      */
     public function all(): array
@@ -128,5 +150,19 @@ final class DriverRepository implements DriverRepositoryInterface
         }
 
         return $drivers;
+    }
+
+    /**
+     * Delete a vehicle by ID
+     * @param DriverId $driverId
+     * 
+     * @return void
+     */
+    public function delete(DriverId $driverId): void
+    {
+        $this->connection->delete(
+            self::TABLE_NAME,
+            ['id' => $driverId->value()],
+        );
     }
 }

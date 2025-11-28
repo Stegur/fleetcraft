@@ -89,6 +89,19 @@ final class Driver
         );
     }
 
+    /**
+     * @param DriverId $driverId
+     * 
+     * @return Driver
+     */
+    public function withId(DriverId $driverId): self
+    {
+        $clone = clone $this;
+        $clone->id = $driverId;
+
+        return $clone;
+    }
+
     // Getters
 
     public function id(): DriverId
