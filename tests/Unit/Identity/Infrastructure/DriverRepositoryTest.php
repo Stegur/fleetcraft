@@ -33,7 +33,35 @@ it('saves a new driver to the database', function () {
     expect($row['phone'])->toBe('555-1234');
 });
 
-it('loads driver from the databese by id', function () {
+it('assigns id when saving a new driver', function () {
+    $connection = testConnection();
+    $connection->executeStatement('DELETE FROM drivers');
+
+    $repository = new DriverRepository($connection);
+
+    $driver = Driver::createNew(
+        'John Doe',
+        new LicenseNumber('D123456'),
+        '555-1234',
+    );
+
+    $saved = $repository->save($driver);
+
+    expect($saved->id()->value())->toBeInt();
+    expect($saved->id()->value())->toBeGreaterThan(0);
+
+    $row = $connection->fetchAssociative(
+        'SELECT * FROM drivers WHERE id = :id',
+        ['id' => $saved->id()->value()],
+    );
+
+    expect($row)->not()->toBeFalse();
+    expect($row['name'])->toBe('John Doe');
+    expect($row['license_number'])->toBe('D123456');
+    expect($row['phone'])->toBe('555-1234');
+});
+
+it('loads driver from the database by id', function () {
     $connection = testConnection();
 
     $connection->executeStatement('DELETE FROM drivers');
@@ -56,7 +84,45 @@ it('loads driver from the databese by id', function () {
     expect($driver->createdAt()->format('Y-m-d H:i:s'))->toBe('2024-05-01 10:20:30');
 });
 
-it('throws exection when driver not found', function () {
+it('updates existing driver and keeps the same id', function () {
+    $connection = testConnection();
+    $connection->executeStatement('DELETE FROM drivers');
+
+    $repository = new DriverRepository($connection);
+
+    $driver = Driver::createNew(
+        'John Doe',
+        new LicenseNumber('D777777'),
+        '555-1234',
+    );
+
+    $saved = $repository->save($driver);
+    $savedId = $saved->id();
+
+    $updated = Driver::restore(
+        $savedId,
+        'John Updated',
+        $saved->licenseNumber(),
+        '555-9999',
+        $saved->createdAt(),
+    );
+
+    $result = $repository->save($updated);
+
+    expect($result->id()->value())->toBe($savedId->value());
+
+    $row = $connection->fetchAssociative(
+        'SELECT * FROM drivers WHERE id = :id',
+        ['id' => $savedId->value()],
+    );
+
+    expect($row)->not()->toBeFalse();
+    expect($row['name'])->toBe('John Updated');
+    expect($row['license_number'])->toBe('D777777');
+    expect($row['phone'])->toBe('555-9999');
+});
+
+it('throws exception when driver not found', function () {
     $connection = testConnection();
 
     $connection->executeStatement('DELETE FROM drivers');
@@ -107,4 +173,27 @@ it('returns array of 2 drivers', function () {
     expect($drivers[1]->licenseNumber()->value())->toBe('B222222');
     expect($drivers[1]->phone())->toBeNull();
     expect($drivers[1]->createdAt()->format('Y-m-d H:i:s'))->toBe('2024-04-20 09:30:00');
+});
+
+it('deletes driver by id', function () {
+    $connection = testConnection();
+    $connection->executeStatement('DELETE FROM drivers');
+
+    $connection->insert('drivers', [
+        'id' => 10,
+        'name' => 'Delete Me',
+        'license_number' => 'Z999999',
+        'created_at' => '2024-01-01 10:00:00',
+    ]);
+
+    $repository = new DriverRepository($connection);
+
+    $repository->delete(new DriverId(10));
+
+    $row = $connection->fetchAssociative(
+        'SELECT * FROM drivers WHERE id = :id',
+        ['id' => 10],
+    );
+
+    expect($row)->toBeFalse();
 });
