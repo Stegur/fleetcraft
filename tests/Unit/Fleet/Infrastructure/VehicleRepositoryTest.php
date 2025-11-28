@@ -41,7 +41,37 @@ it('saves a new vehicle to the database', function () {
     expect((int) $row['odometer_km'])->toBe(0);
 });
 
-it('loads vehicle by id from the database by id', function () {
+it('assigns id when saving a new vehicle', function () {
+    $connection = testConnection();
+    $connection->executeStatement('DELETE FROM vehicles');
+
+    $repository = new VehicleRepository($connection);
+
+    $vehicle = Vehicle::createNew(
+        new Vin('WVWZZZ1JZXW100001'),
+        new RegistrationPlate('TST111'),
+        'Volvo',
+        'XC60',
+        'diesel',
+        2019,
+    );
+
+    $saved = $repository->save($vehicle);
+
+    expect($saved->id()->value())->toBeInt();
+    expect($saved->id()->value())->toBeGreaterThan(0);
+
+    $row = $connection->fetchAssociative(
+        'SELECT * FROM vehicles WHERE id = :id',
+        ['id' => $saved->id()->value()],
+    );
+
+    expect($row)->not()->toBeFalse();
+    expect($row['vin'])->toBe('WVWZZZ1JZXW100001');
+    expect($row['reg_plate'])->toBe('TST111');
+});
+
+it('loads vehicle by id from the database', function () {
     $connection = testConnection();
 
     $connection->executeStatement('DELETE from vehicles');
@@ -73,7 +103,53 @@ it('loads vehicle by id from the database by id', function () {
     expect($vehicle->createdAt()->format('Y-m-d H:i:s'))->toBe('2025-01-02 03:04:05');
 });
 
-it('throws exection when vehicle not found', function (){
+it('updates existing vehicle and keeps the same id', function () {
+    $connection = testConnection();
+    $connection->executeStatement('DELETE FROM vehicles');
+
+    $repository = new VehicleRepository($connection);
+
+    $vehicle = Vehicle::createNew(
+        new Vin('WVWZZZ1JZXW200001'),
+        new RegistrationPlate('UPD123'),
+        'Volvo',
+        'XC60',
+        'diesel',
+        2018,
+    );
+
+    $saved = $repository->save($vehicle);
+    $savedId = $saved->id();
+
+    $updated = Vehicle::restore(
+        $savedId,
+        $saved->vin(),
+        $saved->registrationPlate(),
+        'Tesla',
+        'Model 3',
+        'electric',
+        2021,
+        12345,
+        $saved->createdAt(),
+    );
+
+    $result = $repository->save($updated);
+
+    expect($result->id()->value())->toBe($savedId->value());
+
+    $row = $connection->fetchAssociative(
+        'SELECT * FROM vehicles WHERE id = :id',
+        ['id' => $savedId->value()],
+    );
+
+    expect($row)->not()->toBeFalse();
+    expect($row['brand'])->toBe('Tesla');
+    expect($row['model'])->toBe('Model 3');
+    expect((int) $row['year'])->toBe(2021);
+    expect((int) $row['odometer_km'])->toBe(12345);
+});
+
+it('throws exception when vehicle not found', function (){
     $connection = testConnection();
 
     $connection->executeStatement('DELETE FROM vehicles');
@@ -168,4 +244,6 @@ it('deletes vehicle by id', function () {
 
     expect($row)->toBeFalse();
 });
+
+
 
