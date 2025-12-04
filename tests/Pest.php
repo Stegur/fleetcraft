@@ -50,4 +50,23 @@ function createTestSchema(Connection $connection): void
             created_at TEXT NOT NULL
         )'
     );
+
+    // assignments
+    $connection->executeStatement(
+        'CREATE TABLE assignments (
+            id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+            driver_id INTEGER NOT NULL,
+            vehicle_id INTEGER NOT NULL,
+            started_at TEXT NOT NULL,
+            ended_at TEXT,
+            status TEXT NOT NULL,
+            note TEXT,
+            FOREIGN KEY(driver_id) REFERENCES drivers(id),
+            FOREIGN KEY(vehicle_id) REFERENCES vehicles(id)
+        )'
+    );
+
+    $connection->executeStatement('CREATE INDEX idx_assignments_driver_id ON assignments (driver_id)');
+    $connection->executeStatement('CREATE INDEX idx_assignments_vehicle_id ON assignments (vehicle_id)');
+    $connection->executeStatement('CREATE INDEX idx_assignments_status ON assignments (status)');
 }
