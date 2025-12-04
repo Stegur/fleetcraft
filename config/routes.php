@@ -9,12 +9,17 @@ use App\Fleet\Presentation\Http\ListVehiclesAction;
 use App\Identity\Presentation\Http\GetDriverAction;
 use App\Fleet\Presentation\Http\CreateVehicleAction;
 use App\Fleet\Presentation\Http\DeleteVehicleAction;
+use App\Fleet\Presentation\Http\GetAssignmentAction;
 use App\Fleet\Presentation\Http\UpdateVehicleAction;
 use App\Fleet\Presentation\Http\UpdateOdometerAction;
 use App\Identity\Presentation\Http\ListDriversAction;
+use App\Fleet\Presentation\Http\ListAssignmentsAction;
 use App\Identity\Presentation\Http\CreateDriverAction;
 use App\Identity\Presentation\Http\DeleteDriverAction;
 use App\Identity\Presentation\Http\UpdateDriverAction;
+use App\Fleet\Presentation\Http\CancelAssignmentAction;
+use App\Fleet\Presentation\Http\CreateAssignmentAction;
+use App\Fleet\Presentation\Http\CompleteAssignmentAction;
 
 /** @return callable(RouteCollector): void */
 return function (RouteCollector $routeCollector): void {
@@ -82,4 +87,36 @@ return function (RouteCollector $routeCollector): void {
         '/drivers/{driverId:\d+}',
         [DeleteDriverAction::class, '__invoke']
     );
+
+    // Routes for Assignments
+    $routeCollector->addRoute(
+        'POST',
+        '/assignments',
+        [CreateAssignmentAction::class, '__invoke'],
+    );
+
+    $routeCollector->addRoute(
+        'GET',
+        '/assignments/{assignmentId:\d+}',
+        [GetAssignmentAction::class, '__invoke'],
+    );
+
+    $routeCollector->addRoute(
+        'GET',
+        '/assignments',
+        [ListAssignmentsAction::class, '__invoke'],
+    );
+
+    $routeCollector->addRoute(
+        'PATCH',
+        '/assignments/{assignmentId:\d+}/complete',
+        [CompleteAssignmentAction::class, '__invoke'],
+    );
+
+    $routeCollector->addRoute(
+        'PATCH',
+        '/assignments/{assignmentId:\d+}/cancel',
+        [CancelAssignmentAction::class, '__invoke'],
+    );
+
 };
