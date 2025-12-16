@@ -13,11 +13,11 @@ it('creates Vin from valid value', function () {
 
 it('throws on invalid length', function () {
     new Vin('WDB123');
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('throws on invalid characters', function () {
     new Vin('WDB1234567890O234');
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('normalizes value', function () {
     $vin = new Vin('   wdb12345678901234  ');

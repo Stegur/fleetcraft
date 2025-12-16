@@ -2,34 +2,27 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Domain;
+namespace App\Fleet\Domain\Assignment;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
 use App\Identity\Domain\DriverId;
+use App\Fleet\Domain\Vehicle\VehicleId;
 
 final class Assignment
 {
-    private AssignmentId $id;
-    private DriverId $driverId;
-    private VehicleId $vehicleId;
-    private DateTimeImmutable $startedAt;
-    private ?DateTimeImmutable $endedAt;
-    private string $status;
-    private ?string $note;
-
     public const STATUS_ACTIVE = 'active';
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_CANCELLED = 'cancelled';
 
     private function __construct(
-        AssignmentId $id,
-        DriverId $driverId,
-        VehicleId $vehicleId,
-        DateTimeImmutable $startedAt,
-        ?DateTimeImmutable $endedAt,
-        string $status,
-        ?string $note,
+        private AssignmentId $id,
+        private DriverId $driverId,
+        private VehicleId $vehicleId,
+        private DateTimeImmutable $startedAt,
+        private ?DateTimeImmutable $endedAt,
+        private string $status,
+        private ?string $note,
     ) {
         if (
             !in_array($status, [
@@ -48,23 +41,15 @@ final class Assignment
         if ($status === self::STATUS_ACTIVE && $endedAt !== null) {
             throw new InvalidArgumentException('Active assignment cannot have endedAt.');
         }
-
-        $this->id = $id;
-        $this->driverId = $driverId;
-        $this->vehicleId = $vehicleId;
-        $this->startedAt = $startedAt;
-        $this->endedAt = $endedAt;
-        $this->status = $status;
-        $this->note = $note;
     }
 
     /**
      * Creating a new Assignment
-     * 
+     *
      * @param DriverId $driverId
      * @param VehicleId $vehicleId
      * @param ?string $note
-     * 
+     *
      * @return Assignment
      */
     public static function createNew(
@@ -85,15 +70,15 @@ final class Assignment
 
     /**
      * Getting the Assignment from the DB
-     * 
+     *
      * @param AssignmentId $id
      * @param DriverId $driverId
      * @param VehicleId $vehicleId
      * @param DateTimeImmutable $startedAt
-     * @param ?string $endedAt
+     * @param ?DateTimeImmutable $endedAt
      * @param string $status
      * @param ?string $note
-     * 
+     *
      * @return Assignment
      */
     public static function restore(
@@ -118,7 +103,7 @@ final class Assignment
 
     /**
      * @param AssignmentId $id
-     * 
+     *
      * @return Assignment
      */
     public function withId(AssignmentId $id): self
@@ -130,10 +115,10 @@ final class Assignment
     }
 
     /**
-     * @param ?string $endedAt
-     * 
+     * @param ?DateTimeImmutable $endedAt
+     *
      * @throws InvalidArgumentException
-     * 
+     *
      * @return Assignment
      */
     public function complete(?DateTimeImmutable $endedAt = null): self
@@ -156,7 +141,7 @@ final class Assignment
     }
 
     /**
-     * @param mixed $reason
+     * @param ?string $reason
      * @throws InvalidArgumentException
      * @return Assignment
      */

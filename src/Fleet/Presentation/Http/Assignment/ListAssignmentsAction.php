@@ -2,21 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Presentation\Http;
+namespace App\Fleet\Presentation\Http\Assignment;
 
-use App\Fleet\Domain\Assignment;
 use Psr\Http\Message\ResponseInterface;
+use App\Fleet\Domain\Assignment\Assignment;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Presentation\Http\AbstractJsonAction;
+use App\Fleet\Infrastructure\AssignmentRepository;
 use App\Fleet\Presentation\Api\AssignmentResponse;
-use App\Fleet\Domain\AssignmentRepositoryInterface;
 
 final class ListAssignmentsAction extends AbstractJsonAction
 {
     public function __construct(
-        private readonly AssignmentRepositoryInterface $assignmentRepository,
-    ) {
-    }
+        private readonly AssignmentRepository $assignmentRepository,
+    ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
     {

@@ -20,15 +20,15 @@ it('creates RegistrationPlate from valid cyrillic value', function () {
 
 it('throws on invalid length - too short', function () {
     new RegistrationPlate('AB12');
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('throws on invalid length - too long', function () {
     new RegistrationPlate('AA 1234 BB 99');
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('throws on invalid characters', function () {
     new RegistrationPlate('A$123');
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('normalizes value', function () {
     $plate = new RegistrationPlate('   ab-123  ');

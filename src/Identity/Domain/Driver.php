@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain;
 
+use DateTimeImmutable;
+use InvalidArgumentException;
+
 final class Driver
 {
-    private DriverId $id;
-    private string $name;
-    private LicenseNumber $licenseNumber;
-    private ?string $phone;
-    private \DateTimeImmutable $createdAt;
-
     private function __construct(
-        DriverId $id,
-        string $name,
-        LicenseNumber $licenseNumber,
-        ?string $phone,
-        \DateTimeImmutable $createdAt,
+        private DriverId $id,
+        private string $name,
+        private LicenseNumber $licenseNumber,
+        private ?string $phone,
+        private DateTimeImmutable $createdAt,
     ) {
         $name = trim($name);
         if ($name === '') {
-            throw new \InvalidArgumentException('Name must not be empty.');
+            throw new InvalidArgumentException('Name must not be empty.');
         }
 
         if ($phone !== null) {
@@ -41,36 +38,36 @@ final class Driver
 
     /**
      * Creating a new Driver
-     * 
+     *
      * @param string $name
      * @param LicenseNumber $licenseNumber
      * @param ?string $phone
-     * 
+     *
      * @return Driver
      */
     public static function createNew(
         string $name,
         LicenseNumber $licenseNumber,
-        ?string $phone
+        ?string $phone,
     ): self {
         return new self(
             new DriverId(0),
             $name,
             $licenseNumber,
             $phone,
-            new \DateTimeImmutable('now'),
+            new DateTimeImmutable('now'),
         );
     }
 
     /**
      * Getting the Driver from the DB
-     * 
+     *
      * @param DriverId $id
      * @param string $name
      * @param LicenseNumber $licenseNumber
      * @param ?string $phone
-     * @param \DateTimeImmutable $createdAt
-     * 
+     * @param DateTimeImmutable $createdAt
+     *
      * @return Driver
      */
     public static function restore(
@@ -78,7 +75,7 @@ final class Driver
         string $name,
         LicenseNumber $licenseNumber,
         ?string $phone,
-        \DateTimeImmutable $createdAt,
+        DateTimeImmutable $createdAt,
     ): self {
         return new self(
             $id,
@@ -91,7 +88,7 @@ final class Driver
 
     /**
      * @param DriverId $driverId
-     * 
+     *
      * @return Driver
      */
     public function withId(DriverId $driverId): self
@@ -124,7 +121,7 @@ final class Driver
         return $this->phone;
     }
 
-    public function createdAt(): \DateTimeImmutable
+    public function createdAt(): DateTimeImmutable
     {
         return $this->createdAt;
     }

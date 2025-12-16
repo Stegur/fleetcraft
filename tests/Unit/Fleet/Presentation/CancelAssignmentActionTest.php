@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\AssignmentRepository;
-use App\Fleet\Presentation\Http\CancelAssignmentAction;
+use App\Fleet\Presentation\Http\Assignment\CancelAssignmentAction;
 
 it('cancels active assignment with reason', function () {
     $connection = testConnection();

@@ -4,22 +4,22 @@ declare(strict_types=1);
 
 use FastRoute\RouteCollector;
 use App\Presentation\Http\HealthController;
-use App\Fleet\Presentation\Http\GetVehicleAction;
-use App\Fleet\Presentation\Http\ListVehiclesAction;
 use App\Identity\Presentation\Http\GetDriverAction;
-use App\Fleet\Presentation\Http\CreateVehicleAction;
-use App\Fleet\Presentation\Http\DeleteVehicleAction;
-use App\Fleet\Presentation\Http\GetAssignmentAction;
-use App\Fleet\Presentation\Http\UpdateVehicleAction;
-use App\Fleet\Presentation\Http\UpdateOdometerAction;
 use App\Identity\Presentation\Http\ListDriversAction;
-use App\Fleet\Presentation\Http\ListAssignmentsAction;
 use App\Identity\Presentation\Http\CreateDriverAction;
 use App\Identity\Presentation\Http\DeleteDriverAction;
 use App\Identity\Presentation\Http\UpdateDriverAction;
-use App\Fleet\Presentation\Http\CancelAssignmentAction;
-use App\Fleet\Presentation\Http\CreateAssignmentAction;
-use App\Fleet\Presentation\Http\CompleteAssignmentAction;
+use App\Fleet\Presentation\Http\Vehicle\GetVehicleAction;
+use App\Fleet\Presentation\Http\Vehicle\ListVehiclesAction;
+use App\Fleet\Presentation\Http\Vehicle\CreateVehicleAction;
+use App\Fleet\Presentation\Http\Vehicle\DeleteVehicleAction;
+use App\Fleet\Presentation\Http\Vehicle\UpdateVehicleAction;
+use App\Fleet\Presentation\Http\Vehicle\UpdateOdometerAction;
+use App\Fleet\Presentation\Http\Assignment\GetAssignmentAction;
+use App\Fleet\Presentation\Http\Assignment\ListAssignmentsAction;
+use App\Fleet\Presentation\Http\Assignment\CancelAssignmentAction;
+use App\Fleet\Presentation\Http\Assignment\CreateAssignmentAction;
+use App\Fleet\Presentation\Http\Assignment\CompleteAssignmentAction;
 
 /** @return callable(RouteCollector): void */
 return function (RouteCollector $routeCollector): void {

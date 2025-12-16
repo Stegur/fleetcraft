@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\VehicleRepository;
-use App\Fleet\Presentation\Http\CreateVehicleAction;
+use App\Fleet\Presentation\Http\Vehicle\CreateVehicleAction;
 
 it('creates vehicle from valid JSON payload', function () {
     $connection = testConnection();
@@ -26,7 +26,7 @@ it('creates vehicle from valid JSON payload', function () {
         'POST',
         '/vehicles',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -62,7 +62,7 @@ it('returns 400 on invalid JSON', function () {
         'POST',
         '/vehicles',
         ['Content-Type' => 'application/json'],
-        $invalidJson
+        $invalidJson,
     );
 
     $response = $action($request);
@@ -94,7 +94,7 @@ it('returns 422 on invalid JSON with "Invalid vehicle data."', function () {
         'POST',
         '/vehicles',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -139,7 +139,7 @@ it('returns 422 on invalid JSON with duplicate Vin', function () {
         'POST',
         '/vehicles',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -184,7 +184,7 @@ it('returns 422 on invalid JSON with duplicate registration plate', function () 
         'POST',
         '/vehicles',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);

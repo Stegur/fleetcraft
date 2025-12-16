@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Fleet\Domain\Vin;
-use App\Fleet\Domain\Vehicle;
+use App\Fleet\Domain\Vehicle\Vehicle;
 use App\Fleet\Domain\RegistrationPlate;
 
 it('updates odometer when new value is greater', function () {
@@ -19,7 +19,7 @@ it('updates odometer when new value is greater', function () {
     $updated = $vehicle->withOdometerKm(5000);
 
     expect($updated->odometerKm())->toBe(5000);
-    expect($updated)->not()->toBe($vehicle); 
+    expect($updated)->not()->toBe($vehicle);
 });
 
 it('throws when new odometer is less than current', function () {
@@ -35,7 +35,7 @@ it('throws when new odometer is less than current', function () {
     $vehicle = $vehicle->withOdometerKm(1000);
 
     $vehicle->withOdometerKm(500);
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('throws when odometer is negative', function () {
     $vehicle = Vehicle::createNew(
@@ -48,4 +48,4 @@ it('throws when odometer is negative', function () {
     );
 
     $vehicle->withOdometerKm(-100);
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);

@@ -4,28 +4,27 @@ declare(strict_types=1);
 
 namespace App\Identity\Infrastructure;
 
+use RuntimeException;
+use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use App\Identity\Domain\Driver;
 use App\Identity\Domain\DriverId;
-use App\Identity\Domain\DriverRepositoryInterface;
 use App\Identity\Domain\LicenseNumber;
-use Doctrine\DBAL\Connection;
-use RuntimeException;
+use App\Identity\Domain\DriverRepositoryInterface;
 
 final class DriverRepository implements DriverRepositoryInterface
 {
-    private const TABLE_NAME = 'drivers';
-    private Connection $connection;
+    private const string TABLE_NAME = 'drivers';
 
-    public function __construct(Connection $connection)
-    {
-        $this->connection = $connection;
-    }
+    public function __construct(
+        private readonly Connection $connection,
+    ) {}
 
     /**
      * Save or update the driver to the database
      * @param Driver $driver
-     * 
-     * @return void
+     *
+     * @return Driver
      */
     public function save(Driver $driver): Driver
     {
@@ -49,7 +48,7 @@ final class DriverRepository implements DriverRepositoryInterface
         if (!$this->exists($driver->id())) {
             throw new RuntimeException(sprintf(
                 'Cannot save driver with ID %d: record does not exist.',
-                $id
+                $id,
             ));
         }
 
@@ -65,7 +64,7 @@ final class DriverRepository implements DriverRepositoryInterface
 
     /**
      * @param Driver $driver
-     * 
+     *
      * @return array<string, mixed>
      */
     private function mapToRow(Driver $driver): array
@@ -81,7 +80,7 @@ final class DriverRepository implements DriverRepositoryInterface
 
     /**
      * @param DriverId $driverId
-     * 
+     *
      * @return bool
      */
     private function exists(DriverId $driverId): bool
@@ -98,7 +97,7 @@ final class DriverRepository implements DriverRepositoryInterface
      * @param DriverId $driverId
      *
      * @throws RuntimeException
-     * 
+     *
      * @return Driver
      */
     public function getById(DriverId $driverId): Driver
@@ -119,7 +118,7 @@ final class DriverRepository implements DriverRepositoryInterface
 
     /**
      * @param array<string, mixed> $row
-     * 
+     *
      * @return Driver
      */
     private function mapRowToDriver(array $row): Driver
@@ -129,13 +128,13 @@ final class DriverRepository implements DriverRepositoryInterface
             $row['name'],
             new LicenseNumber($row['license_number']),
             $row['phone'],
-            new \DateTimeImmutable($row['created_at']),
+            new DateTimeImmutable($row['created_at']),
         );
     }
 
     /**
      * Get all drivers
-     * 
+     *
      * @return Driver[]
      */
     public function all(): array
@@ -155,7 +154,7 @@ final class DriverRepository implements DriverRepositoryInterface
     /**
      * Delete a vehicle by ID
      * @param DriverId $driverId
-     * 
+     *
      * @return void
      */
     public function delete(DriverId $driverId): void

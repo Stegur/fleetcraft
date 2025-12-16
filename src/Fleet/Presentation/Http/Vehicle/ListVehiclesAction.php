@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Presentation\Http;
+namespace App\Fleet\Presentation\Http\Vehicle;
 
-use App\Fleet\Domain\Vehicle;
+use App\Fleet\Domain\Vehicle\Vehicle;
 use Psr\Http\Message\ResponseInterface;
 use App\Presentation\Http\AbstractJsonAction;
 use App\Fleet\Infrastructure\VehicleRepository;

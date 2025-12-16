@@ -2,17 +2,14 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Domain;
+namespace App\Fleet\Domain\Vehicle;
 
-final class AssignmentId
+final class VehicleId
 {
-    private int $value;
+    public function __construct(
+        private readonly int $value,
+    ) {}
 
-    public function __construct(int $value)
-    {
-        $this->value = $value;
-    }
-    
     public function value(): int
     {
         return $this->value;

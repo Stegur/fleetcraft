@@ -6,12 +6,9 @@ namespace App\Identity\Domain;
 
 final class DriverId
 {
-    private int $value;
-
-    public function __construct(int $value)
-    {
-        $this->value = $value;
-    }
+    public function __construct(
+        private readonly int $value,
+    ) {}
 
     public function value(): int
     {

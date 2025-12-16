@@ -23,7 +23,7 @@ it('deletes existing driver and returns 204', function () {
     $response = $action('30');
 
     expect($response->getStatusCode())->toBe(204);
-    expect((string)$response->getBody())->toBe('');
+    expect((string) $response->getBody())->toBe('');
 
     $row = $connection->fetchAssociative(
         'SELECT * FROM drivers WHERE id = :id',
@@ -44,7 +44,7 @@ it('returns 404 when driver does not exist', function () {
 
     expect($response->getStatusCode())->toBe(404);
 
-    $body = (string)$response->getBody();
+    $body = (string) $response->getBody();
     /** @var array<string, mixed> $data */
     $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
 

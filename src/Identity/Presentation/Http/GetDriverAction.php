@@ -16,12 +16,11 @@ final class GetDriverAction extends AbstractJsonAction
 {
     public function __construct(
         private readonly DriverRepository $driverRepository,
-    ) {
-    }
+    ) {}
 
     /**
      * @param string $driverId
-     * 
+     *
      * @return ResponseInterface
      */
     public function __invoke(string $driverId): ResponseInterface

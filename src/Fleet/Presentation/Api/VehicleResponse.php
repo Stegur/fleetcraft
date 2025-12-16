@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Fleet\Presentation\Api;
 
-use App\Fleet\Domain\Vehicle;
+use App\Fleet\Domain\Vehicle\Vehicle;
 
 final class VehicleResponse
 {
@@ -22,7 +22,7 @@ final class VehicleResponse
 
     /**
      * @param Vehicle $vehicle
-     * 
+     *
      * @return VehicleResponse
      */
     public static function fromVehicle(Vehicle $vehicle): self

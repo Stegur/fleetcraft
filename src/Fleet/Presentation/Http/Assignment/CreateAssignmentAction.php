@@ -2,29 +2,28 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Presentation\Http;
+namespace App\Fleet\Presentation\Http\Assignment;
 
 use JsonException;
 use RuntimeException;
-use App\Fleet\Domain\VehicleId;
-use App\Fleet\Domain\Assignment;
 use App\Identity\Domain\DriverId;
+use App\Fleet\Domain\Vehicle\VehicleId;
 use Psr\Http\Message\ResponseInterface;
+use App\Fleet\Domain\Assignment\Assignment;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Presentation\Http\AbstractJsonAction;
 use App\Fleet\Infrastructure\VehicleRepository;
 use App\Identity\Infrastructure\DriverRepository;
+use App\Fleet\Infrastructure\AssignmentRepository;
 use App\Fleet\Presentation\Api\AssignmentResponse;
-use App\Fleet\Domain\AssignmentRepositoryInterface;
 
 final class CreateAssignmentAction extends AbstractJsonAction
 {
     public function __construct(
-        private readonly AssignmentRepositoryInterface $assignmentRepository,
+        private readonly AssignmentRepository $assignmentRepository,
         private readonly DriverRepository $driverRepository,
         private readonly VehicleRepository $vehicleRepository,
-    ) {
-    }
+    ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
     {

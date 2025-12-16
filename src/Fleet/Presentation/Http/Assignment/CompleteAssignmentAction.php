@@ -2,24 +2,23 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Presentation\Http;
+namespace App\Fleet\Presentation\Http\Assignment;
 
 use JsonException;
 use RuntimeException;
-use App\Fleet\Domain\Assignment;
-use App\Fleet\Domain\AssignmentId;
 use Psr\Http\Message\ResponseInterface;
+use App\Fleet\Domain\Assignment\Assignment;
 use Psr\Http\Message\ServerRequestInterface;
+use App\Fleet\Domain\Assignment\AssignmentId;
 use App\Presentation\Http\AbstractJsonAction;
+use App\Fleet\Infrastructure\AssignmentRepository;
 use App\Fleet\Presentation\Api\AssignmentResponse;
-use App\Fleet\Domain\AssignmentRepositoryInterface;
 
-final class CancelAssignmentAction extends AbstractJsonAction
+final class CompleteAssignmentAction extends AbstractJsonAction
 {
     public function __construct(
-        private readonly AssignmentRepositoryInterface $assignmentRepository,
-    ) {
-    }
+        private readonly AssignmentRepository $assignmentRepository,
+    ) {}
 
     public function __invoke(ServerRequestInterface $request, string $assignmentId): ResponseInterface
     {
@@ -35,7 +34,6 @@ final class CancelAssignmentAction extends AbstractJsonAction
         }
 
         $rawBody = (string) $request->getBody();
-        $reason = null;
 
         if ($rawBody !== '') {
             try {
@@ -46,15 +44,13 @@ final class CancelAssignmentAction extends AbstractJsonAction
                     'error' => 'Invalid JSON payload',
                 ], 400);
             }
-
-            $reason = isset($data['reason']) ? (string) $data['reason'] : null;
         }
 
         try {
-            $updated = $existing->cancel($reason);
+            $updated = $existing->complete();
         } catch (\Throwable $th) {
             return $this->json([
-                'error' => 'Invalid assignment state.',
+                'error'   => 'Invalid assignment state.',
                 'details' => $th->getMessage(),
             ], 422);
         }

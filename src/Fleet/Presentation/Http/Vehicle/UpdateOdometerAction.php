@@ -2,22 +2,19 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Presentation\Http;
+namespace App\Fleet\Presentation\Http\Vehicle;
 
 use JsonException;
 use RuntimeException;
-use App\Fleet\Domain\Vin;
-use App\Fleet\Domain\Vehicle;
-use App\Fleet\Domain\VehicleId;
-use App\Fleet\Domain\RegistrationPlate;
+use App\Fleet\Domain\Vehicle\Vehicle;
+use App\Fleet\Domain\Vehicle\VehicleId;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use App\Presentation\Http\AbstractJsonAction;
 use App\Fleet\Infrastructure\VehicleRepository;
 use App\Fleet\Presentation\Api\VehicleResponse;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
-final class UpdateVehicleAction extends AbstractJsonAction
+final class UpdateOdometerAction extends AbstractJsonAction
 {
     public function __construct(
         private readonly VehicleRepository $vehicleRepository,
@@ -26,6 +23,7 @@ final class UpdateVehicleAction extends AbstractJsonAction
     public function __invoke(ServerRequestInterface $request, string $vehicleId): ResponseInterface
     {
         try {
+            /** @var Vehicle $existing */
             $existing = $this->vehicleRepository->getById(new VehicleId((int) $vehicleId));
         } catch (RuntimeException $e) {
             return $this->json([
@@ -44,32 +42,24 @@ final class UpdateVehicleAction extends AbstractJsonAction
             ], 400);
         }
 
+        if (!array_key_exists('odometer_km', $data)) {
+            return $this->json([
+                'error' => 'Field "odometer_km" is required.',
+            ], 400);
+        }
+
+        $newOdometerKm = (int) $data['odometer_km'];
+
         try {
-            $updated = Vehicle::restore(
-                $existing->id(),
-                new Vin((string) ($data['vin'] ?? '')),
-                new RegistrationPlate((string) ($data['reg_plate'] ?? '')),
-                (string) ($data['brand'] ?? ''),
-                (string) ($data['model'] ?? ''),
-                (string) ($data['fuel_type'] ?? ''),
-                (int) ($data['year'] ?? 0),
-                $existing->odometerKm(),
-                $existing->createdAt(),
-            );
+            $updated = $existing->withOdometerKm($newOdometerKm);
         } catch (\Throwable $th) {
             return $this->json([
-                'error' => 'Invalid vehicle data.',
+                'error' => 'Invalid odometer value.',
                 'details' => $th->getMessage(),
             ], 422);
         }
 
-        try {
-            $updated = $this->vehicleRepository->save($updated);
-        } catch (UniqueConstraintViolationException $e) {
-            return $this->json([
-                'error' => 'Vehicle with same VIN or registration plate already exists.',
-            ], 422);
-        }
+        $updated = $this->vehicleRepository->save($updated);
 
         $responseDto = VehicleResponse::fromVehicle($updated);
 

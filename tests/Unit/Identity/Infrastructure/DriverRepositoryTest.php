@@ -70,7 +70,7 @@ it('loads driver from the database by id', function () {
         'id' => 13,
         'name' => 'Jane Smith',
         'license_number' => 'S654321',
-        'created_at' => '2024-05-01 10:20:30'
+        'created_at' => '2024-05-01 10:20:30',
     ]);
 
     $repository = new DriverRepository($connection);
@@ -137,22 +137,24 @@ it('returns array of 2 drivers', function () {
 
     $connection->executeStatement('DELETE FROM drivers');
 
-    $connection->insert('drivers', 
+    $connection->insert(
+        'drivers',
         [
             'id' => 1,
             'name' => 'Alice Johnson',
             'license_number' => 'A111111',
-            'created_at' => '2024-03-15 08:00:00'
+            'created_at' => '2024-03-15 08:00:00',
         ],
     );
 
-    $connection->insert('drivers', 
+    $connection->insert(
+        'drivers',
         [
-        'id' => 2,
-        'name' => 'Bob Brown',
-        'license_number' => 'B222222',
-        'created_at' => '2024-04-20 09:30:00'
-    ],
+            'id' => 2,
+            'name' => 'Bob Brown',
+            'license_number' => 'B222222',
+            'created_at' => '2024-04-20 09:30:00',
+        ],
     );
 
     $repository = new DriverRepository($connection);

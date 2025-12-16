@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\VehicleRepository;
-use App\Fleet\Presentation\Http\UpdateOdometerAction;
+use App\Fleet\Presentation\Http\Vehicle\UpdateOdometerAction;
 
 it('updates odometer with valid value', function () {
     $connection = testConnection();
@@ -33,7 +33,7 @@ it('updates odometer with valid value', function () {
         'PATCH',
         '/vehicles/7/odometer',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '7');
@@ -71,7 +71,7 @@ it('returns 404 when vehicle not found', function () {
         'PATCH',
         '/vehicles/999/odometer',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '999');
@@ -108,7 +108,7 @@ it('returns 400 when odometer_km field is missing', function () {
         'PATCH',
         '/vehicles/8/odometer',
         ['Content-Type' => 'application/json'],
-        json_encode([], JSON_THROW_ON_ERROR)
+        json_encode([], JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '8');
@@ -149,7 +149,7 @@ it('returns 422 when new odometer is less than current', function () {
         'PATCH',
         '/vehicles/9/odometer',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '9');
@@ -161,5 +161,5 @@ it('returns 422 when new odometer is less than current', function () {
     $data = json_decode($body, true, 512, JSON_THROW_ON_ERROR);
 
     expect($data['error'])->toBe('Invalid odometer value.');
-    expect($data['details'])->toBeString(); 
+    expect($data['details'])->toBeString();
 });

@@ -18,7 +18,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 final class UpdateDriverAction extends AbstractJsonAction
 {
-        public function __construct(
+    public function __construct(
         private readonly DriverRepository $driverRepository,
     ) {}
 

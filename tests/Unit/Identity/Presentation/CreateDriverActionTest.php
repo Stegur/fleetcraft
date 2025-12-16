@@ -22,7 +22,7 @@ it('creates driver from valid JSON payload', function () {
         'POST',
         '/drivers',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -58,7 +58,7 @@ it('returns 400 on invalid JSON', function () {
         'POST',
         '/drivers',
         ['Content-Type' => 'application/json'],
-        $invalidJson
+        $invalidJson,
     );
 
     $response = $action($request);
@@ -86,7 +86,7 @@ it('returns 422 on invalid JSON with "Invalid driver data."', function () {
         'POST',
         '/drivers',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -122,7 +122,7 @@ it('returns 422 on invalid JSON with duplicate License number', function () {
         'POST',
         '/drivers',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);

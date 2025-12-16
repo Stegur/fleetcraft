@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Fleet\Infrastructure\VehicleRepository;
-use App\Fleet\Presentation\Http\DeleteVehicleAction;
+use App\Fleet\Presentation\Http\Vehicle\DeleteVehicleAction;
 
 it('deletes existing vehicle and returns 204', function () {
     $connection = testConnection();

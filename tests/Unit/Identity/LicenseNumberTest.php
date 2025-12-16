@@ -13,15 +13,15 @@ it('creates LicenseNumber from valid value', function () {
 
 it('throws on invalid length - too short', function () {
     new LicenseNumber('123');
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('throws on invalid length - too long', function () {
     new LicenseNumber('asdasd123sadwedfasxzxasdasd123sadwedfasxzx');
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('throws on invalid characters', function () {
     new LicenseNumber('A$123');
-})->throws(\InvalidArgumentException::class);
+})->throws(InvalidArgumentException::class);
 
 it('normalizes value', function () {
     $licenseNumber = new LicenseNumber('   ab-123  ');

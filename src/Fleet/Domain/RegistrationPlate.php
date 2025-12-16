@@ -4,31 +4,31 @@ declare(strict_types=1);
 
 namespace App\Fleet\Domain;
 
+use InvalidArgumentException;
+
 final class RegistrationPlate
 {
-    private string $value;
-    private const MIN_LENGTH = 5;
-    private const MAX_LENGTH = 12;
+    private const int MIN_LENGTH = 5;
+    private const int MAX_LENGTH = 12;
 
-    public function __construct(string $value)
-    {
-        $value = mb_strtoupper(trim($value));
+    public function __construct(
+        private string $value,
+    ) {
+        $this->value = mb_strtoupper(trim($value));
 
-        $length = mb_strlen($value);
+        $length = mb_strlen($this->value);
 
         if ($length < self::MIN_LENGTH || $length > self::MAX_LENGTH) {
-            throw new \InvalidArgumentException(
-                'Registration plate length must be between ' . self::MIN_LENGTH . ' and ' . self::MAX_LENGTH . ' characters.'
+            throw new InvalidArgumentException(
+                'Registration plate length must be between ' . self::MIN_LENGTH . ' and ' . self::MAX_LENGTH . ' characters.',
             );
         }
 
-        if (!preg_match('/^[A-Z0-9\- \p{Cyrillic}]+$/u', $value)) {
-            throw new \InvalidArgumentException(
-                'Registration plate may only contain letters A–Z or А-Я, digits, spaces and dashes.'
+        if (!preg_match('/^[A-Z0-9\- \p{Cyrillic}]+$/u', $this->value)) {
+            throw new InvalidArgumentException(
+                'Registration plate may only contain letters A–Z or А-Я, digits, spaces and dashes.',
             );
         }
-
-        $this->value = $value; 
     }
 
     public function value(): string
@@ -36,7 +36,7 @@ final class RegistrationPlate
         return $this->value;
     }
 
-    public function __toString():string
+    public function __toString(): string
     {
         return $this->value;
     }
@@ -46,4 +46,3 @@ final class RegistrationPlate
         return $this->value === $other->value();
     }
 }
-

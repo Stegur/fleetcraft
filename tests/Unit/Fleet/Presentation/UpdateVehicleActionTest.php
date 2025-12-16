@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\VehicleRepository;
-use App\Fleet\Presentation\Http\UpdateVehicleAction;
+use App\Fleet\Presentation\Http\Vehicle\UpdateVehicleAction;
 
 it('updates vehicle with full payload', function () {
     $connection = testConnection();
@@ -38,14 +38,14 @@ it('updates vehicle with full payload', function () {
         'PUT',
         '/vehicles/7',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '7');
 
     expect($response->getStatusCode())->toBe(200);
 
-    $data = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+    $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
 
     expect($data['id'])->toBe(7);
     expect($data['brand'])->toBe('BMW');
@@ -80,14 +80,14 @@ it('returns 404 when updating non-existing vehicle', function () {
         'PUT',
         '/vehicles/999',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '999');
 
     expect($response->getStatusCode())->toBe(404);
 
-    $data = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+    $data = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
     expect($data['error'])->toBe('Vehicle not found.');
 });
 
@@ -136,7 +136,7 @@ it('returns 422 when updating vehicle with duplicate registration plate', functi
         'PUT',
         '/vehicles/42',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '42');

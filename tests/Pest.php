@@ -37,7 +37,7 @@ function createTestSchema(Connection $connection): void
             year INTEGER NOT NULL,
             odometer_km INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL
-        )'
+        )',
     );
 
     // drivers
@@ -48,7 +48,7 @@ function createTestSchema(Connection $connection): void
             license_number TEXT NOT NULL UNIQUE,
             phone TEXT,
             created_at TEXT NOT NULL
-        )'
+        )',
     );
 
     // assignments
@@ -63,7 +63,7 @@ function createTestSchema(Connection $connection): void
             note TEXT,
             FOREIGN KEY(driver_id) REFERENCES drivers(id),
             FOREIGN KEY(vehicle_id) REFERENCES vehicles(id)
-        )'
+        )',
     );
 
     $connection->executeStatement('CREATE INDEX idx_assignments_driver_id ON assignments (driver_id)');

@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Domain;
+namespace App\Fleet\Domain\Assignment;
 
 use App\Identity\Domain\DriverId;
+use App\Fleet\Domain\Vehicle\VehicleId;
 
 interface AssignmentRepositoryInterface
 {

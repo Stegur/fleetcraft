@@ -5,29 +5,28 @@ declare(strict_types=1);
 namespace App\Fleet\Infrastructure;
 
 use RuntimeException;
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
-use App\Fleet\Domain\VehicleId;
-use App\Fleet\Domain\Assignment;
 use App\Identity\Domain\DriverId;
-use App\Fleet\Domain\AssignmentId;
-use App\Fleet\Domain\AssignmentRepositoryInterface;
+use App\Fleet\Domain\Vehicle\VehicleId;
+use App\Fleet\Domain\Assignment\Assignment;
+use App\Fleet\Domain\Assignment\AssignmentId;
+use App\Fleet\Domain\Assignment\AssignmentRepositoryInterface;
 
 final class AssignmentRepository implements AssignmentRepositoryInterface
 {
-    private const TABLE_NAME = 'assignments';
-    private Connection $connection;
+    private const string TABLE_NAME = 'assignments';
 
-    public function __construct(Connection $connection)
-    {
-        $this->connection = $connection;
-    }
+    public function __construct(
+        private readonly Connection $connection,
+    ) {}
 
     /**
      * Save or update the assignment to the database
      * @param Assignment $assignment
-     * 
+     *
      * @throws RuntimeException
-     * 
+     *
      * @return Assignment
      */
     public function save(Assignment $assignment): Assignment
@@ -66,7 +65,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
 
     /**
      * @param Assignment $assignment
-     * 
+     *
      * @return array<string, mixed>
      */
     private function mapToRow(Assignment $assignment): array
@@ -84,7 +83,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
 
     /**
      * @param AssignmentId $assignmentId
-     * 
+     *
      * @return bool
      */
     private function exists(AssignmentId $assignmentId): bool
@@ -100,9 +99,9 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
     /**
      * Getting a assignment by ID
      * @param AssignmentId $assignmentId
-     * 
+     *
      * @throws RuntimeException
-     * 
+     *
      * @return Assignment
      */
     public function getById(AssignmentId $assignmentId): Assignment
@@ -121,7 +120,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
 
     /**
      * @param array<string, mixed> $row
-     * 
+     *
      * @return Assignment
      */
     private function mapRowToAssignment(array $row): Assignment
@@ -130,8 +129,8 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
             new AssignmentId((int) $row['id']),
             new DriverId((int) $row['driver_id']),
             new VehicleId((int) $row['vehicle_id']),
-            new \DateTimeImmutable($row['started_at']),
-            $row['ended_at'] !== null ? new \DateTimeImmutable($row['ended_at']) : null,
+            new DateTimeImmutable($row['started_at']),
+            $row['ended_at'] !== null ? new DateTimeImmutable($row['ended_at']) : null,
             (string) $row['status'],
             $row['note'] !== null ? (string) $row['note'] : null,
         );
@@ -139,7 +138,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
 
     /**
      * Get all assignments
-     * 
+     *
      * @return Assignment[]
      */
     public function all(): array
@@ -160,7 +159,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
     /**
      * Delete a assignment by ID
      * @param AssignmentId $assignmentId
-     * 
+     *
      * @return void
      */
     public function delete(AssignmentId $assignmentId): void
@@ -173,7 +172,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
 
     /**
      * @param DriverId $driverId
-     * 
+     *
      * @return bool
      */
     public function hasActiveForDriver(DriverId $driverId): bool
@@ -184,7 +183,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
 
         $result = $this->connection->fetchOne($sql, [
             'driver_id' => $driverId->value(),
-            'status'    => Assignment::STATUS_ACTIVE,
+            'status' => Assignment::STATUS_ACTIVE,
         ]);
 
         return $result !== false;
@@ -192,7 +191,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
 
     /**
      * @param VehicleId $vehicleId
-     * 
+     *
      * @return bool
      */
     public function hasActiveForVehicle(VehicleId $vehicleId): bool
@@ -203,7 +202,7 @@ final class AssignmentRepository implements AssignmentRepositoryInterface
 
         $result = $this->connection->fetchOne($sql, [
             'vehicle_id' => $vehicleId->value(),
-            'status'     => Assignment::STATUS_ACTIVE,
+            'status' => Assignment::STATUS_ACTIVE,
         ]);
 
         return $result !== false;

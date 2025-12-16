@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Fleet\Infrastructure\VehicleRepository;
-use App\Fleet\Presentation\Http\GetVehicleAction;
+use App\Fleet\Presentation\Http\Vehicle\GetVehicleAction;
 
 it('returns vehicle as JSON by id', function () {
     $connection = testConnection();

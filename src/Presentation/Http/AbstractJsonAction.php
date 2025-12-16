@@ -10,9 +10,9 @@ use Psr\Http\Message\ResponseInterface;
 abstract class AbstractJsonAction
 {
     /**
-     * @param array<string, mixed> $data
+     * @param array<string, mixed>|list<array<string, mixed>> $data
      * @param int $statusCode
-     * 
+     *
      * @return ResponseInterface
      */
     protected function json(array $data, int $statusCode = 200): ResponseInterface

@@ -18,7 +18,7 @@ final class DriverResponse
 
     /**
      * @param Driver $driver
-     * 
+     *
      * @return DriverResponse
      */
     public static function fromDriver(Driver $driver): self

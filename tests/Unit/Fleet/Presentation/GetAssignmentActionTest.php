@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\AssignmentRepository;
-use App\Fleet\Presentation\Http\GetAssignmentAction;
+use App\Fleet\Presentation\Http\Assignment\GetAssignmentAction;
 
 it('returns assignment as JSON by id', function () {
     $connection = testConnection();

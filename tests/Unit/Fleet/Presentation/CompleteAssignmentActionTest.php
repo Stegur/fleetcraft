@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\AssignmentRepository;
-use App\Fleet\Presentation\Http\CompleteAssignmentAction;
+use App\Fleet\Presentation\Http\Assignment\CompleteAssignmentAction;
 
 it('completes active assignment', function () {
     $connection = testConnection();

@@ -2,34 +2,27 @@
 
 declare(strict_types=1);
 
-namespace App\Fleet\Domain;
+namespace App\Fleet\Domain\Vehicle;
 
+use DateTimeImmutable;
+use App\Fleet\Domain\Vin;
 use InvalidArgumentException;
+use App\Fleet\Domain\RegistrationPlate;
 
 final class Vehicle
 {
-    private VehicleId $id;
-    private Vin $vin;
-    private RegistrationPlate $registrationPlate;
-    private string $brand;
-    private string $model;
-    private string $fuelType;
-    private int $year;
-    private int $odometerKm;
-    private \DateTimeImmutable $createdAt;
-
-    private const MIN_YEAR = 1990;
+    private const int MIN_YEAR = 1990;
 
     private function __construct(
-        VehicleId $id,
-        Vin $vin,
-        RegistrationPlate $registrationPlate,
-        string $brand,
-        string $model,
-        string $fuelType,
-        int $year,
-        int $odometerKm,
-        \DateTimeImmutable $createdAt
+        private VehicleId $id,
+        private Vin $vin,
+        private RegistrationPlate $registrationPlate,
+        private string $brand,
+        private string $model,
+        private string $fuelType,
+        private int $year,
+        private int $odometerKm,
+        private DateTimeImmutable $createdAt,
     ) {
         $brand = trim($brand);
         if (!$brand) {
@@ -47,7 +40,7 @@ final class Vehicle
         }
 
         $year = (int) $year;
-        $currentYear = (int) (new \DateTimeImmutable('now'))->format('Y');
+        $currentYear = (int) new DateTimeImmutable('now')->format('Y');
         if ($year < self::MIN_YEAR || $year > $currentYear) {
             throw new InvalidArgumentException('Year must be >= ' . self::MIN_YEAR . ' and <= ' . $currentYear . '.');
         }
@@ -56,17 +49,6 @@ final class Vehicle
         if ($odometerKm < 0) {
             throw new InvalidArgumentException('Odometer km must be greater or equal to 0.');
         }
-
-        $this->id = $id;
-        $this->vin = $vin;
-        $this->registrationPlate = $registrationPlate;
-        $this->brand = $brand;
-        $this->model = $model;
-        $this->fuelType = $fuelType;
-        $this->year = $year;
-        $this->odometerKm = $odometerKm;
-        $this->createdAt = $createdAt;
-
     }
 
     /**
@@ -78,7 +60,7 @@ final class Vehicle
      * @param string $model
      * @param string $fuelType
      * @param integer $year
-     * 
+     *
      * @return Vehicle
      */
     public static function createNew(
@@ -87,7 +69,7 @@ final class Vehicle
         string $brand,
         string $model,
         string $fuelType,
-        int $year
+        int $year,
     ): self {
         return new self(
             new VehicleId(0),
@@ -98,13 +80,13 @@ final class Vehicle
             $fuelType,
             $year,
             0,
-            new \DateTimeImmutable('now'),
+            new DateTimeImmutable('now'),
         );
     }
 
     /**
      * Getting the Vehicle from the DB
-     * 
+     *
      * @param VehicleId $id
      * @param Vin $vin
      * @param RegistrationPlate $registrationPlate
@@ -113,8 +95,8 @@ final class Vehicle
      * @param string $fuelType
      * @param int $year
      * @param int $odometerKm
-     * @param \DateTimeImmutable $createdAt
-     * 
+     * @param DateTimeImmutable $createdAt
+     *
      * @return Vehicle
      */
     public static function restore(
@@ -126,7 +108,7 @@ final class Vehicle
         string $fuelType,
         int $year,
         int $odometerKm,
-        \DateTimeImmutable $createdAt
+        DateTimeImmutable $createdAt,
     ): self {
         return new self(
             $id,
@@ -143,7 +125,7 @@ final class Vehicle
 
     /**
      * @param VehicleId $vehicleId
-     * 
+     *
      * @return Vehicle
      */
     public function withId(VehicleId $vehicleId): self
@@ -225,7 +207,7 @@ final class Vehicle
         return $this->odometerKm;
     }
 
-    public function createdAt(): \DateTimeImmutable
+    public function createdAt(): DateTimeImmutable
     {
         return $this->createdAt;
     }

@@ -14,8 +14,7 @@ final class ListDriversAction extends AbstractJsonAction
 {
     public function __construct(
         private readonly DriverRepository $driverRepository,
-    ) {
-    }
+    ) {}
 
     /**
      * @return ResponseInterface

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Fleet\Domain\Vin;
-use App\Fleet\Domain\Vehicle;
-use App\Fleet\Domain\VehicleId;
+use App\Fleet\Domain\Vehicle\Vehicle;
 use App\Fleet\Domain\RegistrationPlate;
+use App\Fleet\Domain\Vehicle\VehicleId;
 use App\Fleet\Infrastructure\VehicleRepository;
 
 it('saves a new vehicle to the database', function () {
@@ -149,7 +149,7 @@ it('updates existing vehicle and keeps the same id', function () {
     expect((int) $row['odometer_km'])->toBe(12345);
 });
 
-it('throws exception when vehicle not found', function (){
+it('throws exception when vehicle not found', function () {
     $connection = testConnection();
 
     $connection->executeStatement('DELETE FROM vehicles');
@@ -244,6 +244,3 @@ it('deletes vehicle by id', function () {
 
     expect($row)->toBeFalse();
 });
-
-
-

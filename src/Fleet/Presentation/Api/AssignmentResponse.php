@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Fleet\Presentation\Api;
 
-use App\Fleet\Domain\Assignment;
+use App\Fleet\Domain\Assignment\Assignment;
 
 final class AssignmentResponse
 {
@@ -16,8 +16,7 @@ final class AssignmentResponse
         public readonly string $startedAt,
         public readonly ?string $endedAt,
         public readonly ?string $note,
-    ) {
-    }
+    ) {}
 
     public static function fromAssignment(Assignment $assignment): self
     {

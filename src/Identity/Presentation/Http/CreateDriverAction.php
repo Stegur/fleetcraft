@@ -18,8 +18,7 @@ final class CreateDriverAction extends AbstractJsonAction
 {
     public function __construct(
         private readonly DriverRepository $driverRepository,
-    ) {
-    }
+    ) {}
 
     public function __invoke(ServerRequestInterface $request): ResponseInterface
     {
@@ -58,7 +57,7 @@ final class CreateDriverAction extends AbstractJsonAction
                 'error' => 'Driver with same license number already exists.',
             ], 422);
         }
-        
+
         $responseDto = DriverResponse::fromDriver($driver);
 
         return $this->json($responseDto->toArray(), 201);

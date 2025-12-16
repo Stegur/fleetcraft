@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Fleet\Domain\VehicleId;
-use App\Fleet\Domain\Assignment;
 use App\Identity\Domain\DriverId;
-use App\Fleet\Domain\AssignmentId;
+use App\Fleet\Domain\Vehicle\VehicleId;
+use App\Fleet\Domain\Assignment\Assignment;
+use App\Fleet\Domain\Assignment\AssignmentId;
 use App\Fleet\Infrastructure\AssignmentRepository;
 
 it('saves a new assignment to the database', function () {

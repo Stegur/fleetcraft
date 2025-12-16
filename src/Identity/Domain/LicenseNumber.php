@@ -4,32 +4,32 @@ declare(strict_types=1);
 
 namespace App\Identity\Domain;
 
+use InvalidArgumentException;
+
 final class LicenseNumber
 {
-    private string $value;
-    private const MIN_LENGTH = 4;
-    private const MAX_LENGTH = 32;
+    private const int MIN_LENGTH = 4;
+    private const int MAX_LENGTH = 32;
 
-    public function __construct(string $value)
-    {
-        $value = mb_strtoupper(trim($value));
+    public function __construct(
+        private string $value,
+    ) {
+        $this->value = mb_strtoupper(trim($value));
 
-        $length = strlen($value);
+        $length = strlen($this->value);
 
         if ($length < self::MIN_LENGTH || $length > self::MAX_LENGTH) {
-            throw new \InvalidArgumentException(
-                'License number length must be between ' . self::MIN_LENGTH . ' and ' . self::MAX_LENGTH . ' characters.'
+            throw new InvalidArgumentException(
+                'License number length must be between ' . self::MIN_LENGTH . ' and ' . self::MAX_LENGTH . ' characters.',
             );
 
         }
 
-        if (!preg_match('/^[A-Z0-9\- ]+$/u', $value)) {
-            throw new \InvalidArgumentException(
-                'License number may contain only letters A-Z, digits, spaces and dashes.'
+        if (!preg_match('/^[A-Z0-9\- ]+$/u', $this->value)) {
+            throw new InvalidArgumentException(
+                'License number may contain only letters A-Z, digits, spaces and dashes.',
             );
         }
-
-        $this->value = $value;
     }
 
     public function value(): string

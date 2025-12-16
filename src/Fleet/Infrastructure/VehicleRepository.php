@@ -5,27 +5,26 @@ declare(strict_types=1);
 namespace App\Fleet\Infrastructure;
 
 use RuntimeException;
+use DateTimeImmutable;
 use App\Fleet\Domain\Vin;
-use App\Fleet\Domain\Vehicle;
 use Doctrine\DBAL\Connection;
-use App\Fleet\Domain\VehicleId;
+use App\Fleet\Domain\Vehicle\Vehicle;
 use App\Fleet\Domain\RegistrationPlate;
-use App\Fleet\Domain\VehicleRepositoryInterface;
+use App\Fleet\Domain\Vehicle\VehicleId;
+use App\Fleet\Domain\Vehicle\VehicleRepositoryInterface;
 
 final class VehicleRepository implements VehicleRepositoryInterface
 {
-    private const TABLE_NAME = 'vehicles';
-    private Connection $connection;
+    private const string TABLE_NAME = 'vehicles';
 
-    public function __construct(Connection $connection)
-    {
-        $this->connection = $connection;
-    }
+    public function __construct(
+        private readonly Connection $connection,
+    ) {}
 
     /**
      * Save or update the vehicle to the database
      * @param Vehicle $vehicle
-     * 
+     *
      * @return Vehicle
      */
     public function save(Vehicle $vehicle): Vehicle
@@ -50,7 +49,7 @@ final class VehicleRepository implements VehicleRepositoryInterface
         if (!$this->exists($vehicle->id())) {
             throw new RuntimeException(sprintf(
                 'Cannot save vehicle with ID %d: record does not exist.',
-                $id
+                $id,
             ));
         }
 
@@ -66,7 +65,7 @@ final class VehicleRepository implements VehicleRepositoryInterface
 
     /**
      * @param Vehicle $vehicle
-     * 
+     *
      * @return array<string, mixed>
      */
     private function mapToRow(Vehicle $vehicle): array
@@ -100,11 +99,11 @@ final class VehicleRepository implements VehicleRepositoryInterface
     }
 
     /**
-     * Getting a vehicle by ID 
+     * Getting a vehicle by ID
      * @param VehicleId $vehicleId
-     * 
+     *
      * @throws RuntimeException
-     * 
+     *
      * @return Vehicle
      */
     public function getById(VehicleId $vehicleId): Vehicle
@@ -125,7 +124,7 @@ final class VehicleRepository implements VehicleRepositoryInterface
 
     /**
      * @param array<string, mixed> $row
-     * 
+     *
      * @return Vehicle
      */
     private function mapRowToVehicle(array $row): Vehicle
@@ -139,19 +138,19 @@ final class VehicleRepository implements VehicleRepositoryInterface
             $row['fuel_type'],
             (int) $row['year'],
             (int) $row['odometer_km'],
-            new \DateTimeImmutable($row['created_at']),
+            new DateTimeImmutable($row['created_at']),
         );
     }
 
     /**
      * Get all vehicles
-     * 
+     *
      * @return Vehicle[]
      */
     public function all(): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT * FROM ' . self::TABLE_NAME . ' ORDER BY id'
+            'SELECT * FROM ' . self::TABLE_NAME . ' ORDER BY id',
         );
 
         $vehicles = [];
@@ -165,7 +164,7 @@ final class VehicleRepository implements VehicleRepositoryInterface
     /**
      * Delete a vehicle by ID
      * @param VehicleId $vehicleId
-     * 
+     *
      * @return void
      */
     public function delete(VehicleId $vehicleId): void

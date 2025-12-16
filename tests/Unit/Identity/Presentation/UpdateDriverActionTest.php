@@ -31,7 +31,7 @@ it('updates driver with full payload', function () {
         'PUT',
         '/drivers/1',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '1');
@@ -72,7 +72,7 @@ it('returns 404 when updating non-existing driver', function () {
         'PUT',
         '/drivers/999',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '999');
@@ -103,7 +103,7 @@ it('returns 400 on invalid JSON', function () {
         'PUT',
         '/drivers/2',
         ['Content-Type' => 'application/json'],
-        '{invalid-json'
+        '{invalid-json',
     );
 
     $response = $action($request, '2');
@@ -140,7 +140,7 @@ it('returns 422 on invalid driver data', function () {
         'PUT',
         '/drivers/3',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '3');
@@ -186,7 +186,7 @@ it('returns 422 when updating driver with duplicate license number', function ()
         'PUT',
         '/drivers/11',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request, '11');

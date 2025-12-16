@@ -6,7 +6,7 @@ use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\VehicleRepository;
 use App\Identity\Infrastructure\DriverRepository;
 use App\Fleet\Infrastructure\AssignmentRepository;
-use App\Fleet\Presentation\Http\CreateAssignmentAction;
+use App\Fleet\Presentation\Http\Assignment\CreateAssignmentAction;
 
 it('creates assignment from valid JSON payload', function () {
     $connection = testConnection();
@@ -57,7 +57,7 @@ it('creates assignment from valid JSON payload', function () {
         'POST',
         '/assignments',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -105,7 +105,7 @@ it('returns 400 on invalid JSON', function () {
         'POST',
         '/assignments',
         ['Content-Type' => 'application/json'],
-        '{invalid json'
+        '{invalid json',
     );
 
     $response = $action($request);
@@ -157,7 +157,7 @@ it('returns 404 when driver not found', function () {
         'POST',
         '/assignments',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -202,7 +202,7 @@ it('returns 404 when vehicle not found', function () {
         'POST',
         '/assignments',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -281,7 +281,7 @@ it('returns 422 when driver already has active assignment', function () {
         'POST',
         '/assignments',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
@@ -356,7 +356,7 @@ it('returns 422 when vehicle already has active assignment', function () {
         'POST',
         '/assignments',
         ['Content-Type' => 'application/json'],
-        json_encode($payload, JSON_THROW_ON_ERROR)
+        json_encode($payload, JSON_THROW_ON_ERROR),
     );
 
     $response = $action($request);
