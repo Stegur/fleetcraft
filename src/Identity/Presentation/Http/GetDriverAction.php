@@ -8,6 +8,7 @@ use RuntimeException;
 use App\Identity\Domain\Driver;
 use App\Identity\Domain\DriverId;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use App\Presentation\Http\AbstractJsonAction;
 use App\Identity\Infrastructure\DriverRepository;
 use App\Identity\Presentation\Api\DriverResponse;
@@ -23,7 +24,7 @@ final class GetDriverAction extends AbstractJsonAction
      *
      * @return ResponseInterface
      */
-    public function __invoke(string $driverId): ResponseInterface
+    public function __invoke(ServerRequestInterface $request, string $driverId): ResponseInterface
     {
         try {
             /** @var Driver $driver */

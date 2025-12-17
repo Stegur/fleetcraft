@@ -8,6 +8,7 @@ use RuntimeException;
 use Nyholm\Psr7\Response;
 use App\Identity\Domain\DriverId;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use App\Presentation\Http\AbstractJsonAction;
 use App\Identity\Infrastructure\DriverRepository;
 
@@ -21,7 +22,7 @@ final class DeleteDriverAction extends AbstractJsonAction
      *
      * @return ResponseInterface
      */
-    public function __invoke(string $driverId): ResponseInterface
+    public function __invoke(ServerRequestInterface $request, string $driverId): ResponseInterface
     {
         try {
             $existing = $this->driverRepository->getById(new DriverId((int) $driverId));

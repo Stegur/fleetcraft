@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Nyholm\Psr7\ServerRequest;
 use App\Identity\Infrastructure\DriverRepository;
 use App\Identity\Presentation\Http\DeleteDriverAction;
 
@@ -20,7 +21,9 @@ it('deletes existing driver and returns 204', function () {
     $repository = new DriverRepository($connection);
     $action = new DeleteDriverAction($repository);
 
-    $response = $action('30');
+    $request = new ServerRequest('DELETE', '/drivers/30');
+
+    $response = $action($request, '30');
 
     expect($response->getStatusCode())->toBe(204);
     expect((string) $response->getBody())->toBe('');
@@ -40,7 +43,9 @@ it('returns 404 when driver does not exist', function () {
     $repository = new DriverRepository($connection);
     $action = new DeleteDriverAction($repository);
 
-    $response = $action('999');
+    $request = new ServerRequest('DELETE', '/drivers/999');
+
+    $response = $action($request, '999');
 
     expect($response->getStatusCode())->toBe(404);
 

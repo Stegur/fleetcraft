@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Nyholm\Psr7\ServerRequest;
 use App\Identity\Infrastructure\DriverRepository;
 use App\Identity\Presentation\Http\GetDriverAction;
 
@@ -20,7 +21,9 @@ it('returns driver as JSON by id', function () {
     $repository = new DriverRepository($connection);
     $action = new GetDriverAction($repository);
 
-    $response = $action('1');
+    $request = new ServerRequest('GET', '/drivers/1');
+
+    $response = $action($request, '1');
 
     expect($response->getStatusCode())->toBe(200);
     expect($response->getHeaderLine('Content-Type'))
@@ -45,7 +48,9 @@ it('returns 404 when driver not found', function () {
     $repository = new DriverRepository($connection);
     $action = new GetDriverAction($repository);
 
-    $response = $action('999');
+    $request = new ServerRequest('GET', '/drivers/999');
+
+    $response = $action($request, '999');
 
     expect($response->getStatusCode())->toBe(404);
 
