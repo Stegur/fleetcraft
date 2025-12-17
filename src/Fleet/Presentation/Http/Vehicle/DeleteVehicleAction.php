@@ -8,6 +8,7 @@ use RuntimeException;
 use Nyholm\Psr7\Response;
 use App\Fleet\Domain\Vehicle\VehicleId;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use App\Presentation\Http\AbstractJsonAction;
 use App\Fleet\Infrastructure\VehicleRepository;
 
@@ -21,7 +22,7 @@ final class DeleteVehicleAction extends AbstractJsonAction
      *
      * @return ResponseInterface
      */
-    public function __invoke(string $vehicleId): ResponseInterface
+    public function __invoke(ServerRequestInterface $request, string $vehicleId): ResponseInterface
     {
         try {
             $existing = $this->vehicleRepository->getById(new VehicleId((int) $vehicleId));

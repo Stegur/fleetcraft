@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\VehicleRepository;
 use App\Fleet\Presentation\Http\Vehicle\DeleteVehicleAction;
 
@@ -26,7 +27,9 @@ it('deletes existing vehicle and returns 204', function () {
 
     $action = new DeleteVehicleAction($repository);
 
-    $response = $action->__invoke('10');
+    $request = new ServerRequest('DELETE', '/vehicles/10');
+
+    $response = $action($request, '10');
 
     expect($response->getStatusCode())->toBe(204);
 
@@ -49,7 +52,9 @@ it('returns 404 when vehicle does not exist', function () {
 
     $action = new DeleteVehicleAction($repository);
 
-    $response = $action->__invoke('999');
+    $request = new ServerRequest('DELETE', '/vehicles/999');
+
+    $response = $action($request, '999');
 
     expect($response->getStatusCode())->toBe(404);
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Nyholm\Psr7\ServerRequest;
 use App\Fleet\Infrastructure\VehicleRepository;
 use App\Fleet\Presentation\Http\Vehicle\GetVehicleAction;
 
@@ -26,7 +27,9 @@ it('returns vehicle as JSON by id', function () {
 
     $action = new GetVehicleAction($repository);
 
-    $response = $action->__invoke('42');
+    $request = new ServerRequest('GET', '/vehicles/42');
+
+    $response = $action($request, '42');
 
     expect($response->getStatusCode())->toBe(200);
 
@@ -58,7 +61,9 @@ it('returns 404 when vehicle not found', function () {
 
     $action = new GetVehicleAction($repository);
 
-    $response = $action->__invoke('999');
+    $request = new ServerRequest('GET', '/vehicles/999');
+
+    $response = $action($request, '999');
 
     expect($response->getStatusCode())->toBe(404);
 

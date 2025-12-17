@@ -8,6 +8,7 @@ use RuntimeException;
 use App\Fleet\Domain\Vehicle\Vehicle;
 use App\Fleet\Domain\Vehicle\VehicleId;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use App\Presentation\Http\AbstractJsonAction;
 use App\Fleet\Infrastructure\VehicleRepository;
 use App\Fleet\Presentation\Api\VehicleResponse;
@@ -23,7 +24,7 @@ final class GetVehicleAction extends AbstractJsonAction
      *
      * @return ResponseInterface
      */
-    public function __invoke(string $vehicleId): ResponseInterface
+    public function __invoke(ServerRequestInterface $request, string $vehicleId): ResponseInterface
     {
         try {
             /** @var Vehicle $vehicle */
