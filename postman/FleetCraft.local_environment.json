@@ -1,0 +1,14 @@
+{
+  "id": "5d8e0c17-a44a-4788-b507-03e9dd5a2e59",
+  "name": "FleetCraft Local",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment",
+  "_postman_exported_at": "2025-12-17T15:09:33.000Z",
+  "_postman_exported_using": "Postman Generator"
+}
